@@ -3,7 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AddAddressPage extends StatefulWidget {
-  const AddAddressPage({super.key});
+  final String? docId; // For edit mode
+  final Map<String, dynamic>? existingData;
+  const AddAddressPage({super.key, this.docId, this.existingData});
 
   @override
   State<AddAddressPage> createState() => _AddAddressPageState();
@@ -25,6 +27,26 @@ class _AddAddressPageState extends State<AddAddressPage> {
   String addressType = 'Home';
 
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Pre-fill fields when editing
+    if (widget.existingData != null) {
+      final data = widget.existingData!;
+      _nameController.text = data['fullName'] ?? '';
+      _phoneController.text = data['phone'] ?? '';
+      _altPhoneController.text = data['altPhone'] ?? '';
+      _pincodeController.text = data['pincode'] ?? '';
+      _stateController.text = data['state'] ?? '';
+      _cityController.text = data['city'] ?? '';
+      _houseController.text = data['house'] ?? '';
+      _roadController.text = data['road'] ?? '';
+      _landmarkController.text = data['landmark'] ?? '';
+      addressType = data['addressType'] ?? 'Home';
+    }
+  }
 
   Future<void> _saveAddress() async {
     if (!_formKey.currentState!.validate()) return;
@@ -54,15 +76,25 @@ class _AddAddressPageState extends State<AddAddressPage> {
     };
 
     try {
-      await FirebaseFirestore.instance
+      final ref = await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
-          .collection('addresses')
-          .add(addressData);
+          .collection('addresses');
+          // .add(addressData);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("✅ Address Saved Successfully")),
-      );
+      if (widget.docId != null) {
+        // Update existing address
+        await ref.doc(widget.docId).update(addressData);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("✏️ Address Updated Successfully")),
+        );
+      }else{
+        // Add new address
+        await ref.add(addressData);
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("✅ Address Added Successfully"))
+        );
+      }
 
       Navigator.pop(context); // Go back to Address list page
     } catch (e) {
@@ -76,10 +108,11 @@ class _AddAddressPageState extends State<AddAddressPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isEditMode = widget.docId != null;
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        title: const Text('Add Address'),
+        title: Text(isEditMode ? 'Edit Address' : 'Add Address'),
         centerTitle: true,
         backgroundColor: Colors.grey.shade100,
         foregroundColor: Colors.black,
@@ -96,7 +129,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
               _buildTextField('Phone number', _phoneController,
                   keyboardType: TextInputType.phone),
               _buildTextField('Alternate Phone number', _altPhoneController,
-                  keyboardType: TextInputType.phone),
+                  keyboardType: TextInputType.phone, required: false),
               _buildTextField('Pincode', _pincodeController,
                   keyboardType: TextInputType.number),
               Row(
@@ -143,8 +176,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
                   ),
                   child: _isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                    'Save Address',
+                      :  Text( isEditMode ? 'Update Address' : 'Save Address',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -161,14 +193,17 @@ class _AddAddressPageState extends State<AddAddressPage> {
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
-      {TextInputType? keyboardType}) {
+      {TextInputType? keyboardType,
+      bool required = true, // 👈 new optional flag
+      }
+      ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14.0),
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
         decoration: InputDecoration(
-          labelText: '$label *',
+          labelText: required ? '$label *' : '$label',
           labelStyle: const TextStyle(color: Colors.black54),
           filled: true,
           fillColor: Colors.white,
@@ -188,7 +223,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
           ),
         ),
         validator: (value) {
-          if (value == null || value.isEmpty) {
+          if (required && (value == null || value.isEmpty)) {
             return 'Please enter $label';
           }
           return null;
