@@ -1,6 +1,8 @@
 # ecommerce
 
 - [ ] When user purchase product, need to make sure , the 
+- [ ] make sure user can change other phone number
+- [ ] make sure user can append multiple phone number to his account
 
 A new Flutter project.
 

@@ -13,6 +13,8 @@ class Address extends StatefulWidget {
 class _AddressState extends State<Address> {
   final userId = FirebaseAuth.instance.currentUser?.uid;
 
+// 🚀 Get the currently verified phone number from the Firebase user
+  final verifiedUserPhone = FirebaseAuth.instance.currentUser?.phoneNumber;
   @override
   Widget build(BuildContext context) {
     if (userId == null) {
@@ -69,6 +71,9 @@ class _AddressState extends State<Address> {
               final String address = "${data['house'] ?? ''}, ${data['city'] ?? ''}";
               final String phone = data['phone'] ?? 'No phone number';
               final String type = data['addressType'] ?? 'Other';
+
+              // 🚀 Check if the saved address phone number matches the user's verified phone number
+              final bool isPhoneVerified = verifiedUserPhone != null && verifiedUserPhone == phone;
 
               return Dismissible(
                 key: ValueKey(docId),
@@ -175,6 +180,15 @@ class _AddressState extends State<Address> {
                                       phone,
                                       style: const TextStyle(fontSize: 14, color: Colors.grey),
                                     ),
+                                    // Show the verified icon if the phone number is verified
+                                    if (isPhoneVerified) ...[
+                                      const SizedBox(width: 6),
+                                      const Icon(
+                                        Icons.verified, // Use the verified icon (or check mark)
+                                        size: 16,
+                                        color: Colors.green, // Use green for verified status
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ],

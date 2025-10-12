@@ -30,6 +30,10 @@ class _AddAddressPageState extends State<AddAddressPage> {
   final TextEditingController _roadController = TextEditingController();
   final TextEditingController _landmarkController = TextEditingController();
 
+
+  // 🚀 NEW: Get the primary verified phone from the logged-in user
+  final String? _verifiedUserPhone = FirebaseAuth.instance.currentUser?.phoneNumber;
+
   int _resendTime = 60; // Initial countdown time (e.g., 60 seconds)
   Timer? _timer;
   bool _isCodeSent = false; // Tracks if verification has been initiated
@@ -64,6 +68,16 @@ class _AddAddressPageState extends State<AddAddressPage> {
     }
   }
 
+
+  // 🚀 NEW: Function to check if the current phone field value is verified
+  bool _isCurrentPhoneVerified() {
+    // Use _completePhoneNumber (from IntlPhoneField) if available, otherwise use text controller
+    final currentPhone = _completePhoneNumber ?? _phoneController.text.trim();
+
+    // The phone is verified if it matches the primary verified phone from Firebase
+    // AND the phone field is not empty (ensures user hasn't deleted the number)
+    return currentPhone.isNotEmpty && _verifiedUserPhone != null && currentPhone == _verifiedUserPhone;
+  }
 
   void _startResendTimer() {
     _isCodeSent = true;
@@ -241,81 +255,102 @@ class _AddAddressPageState extends State<AddAddressPage> {
             children: [
               _buildTextField('Full Name', _nameController),
 
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end, // Align items to the bottom
-                children: [
-                  Expanded(
-                    child: IntlPhoneField(
-                      controller: _phoneController,
-                      decoration: InputDecoration(
-                        labelText: 'Phone Number *',
-                        labelStyle: const TextStyle(color: Colors.black54),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding:
-                        const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Colors.black26),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Colors.black26),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Colors.black87),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14.0), // Keep consistent bottom padding
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center, // 🔑 Align items vertically centered
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 60, // 🔑 Explicitly set a consistent height for the IntlPhoneField
+                        // This includes padding. Adjust if necessary for your overall design.
+                        child: IntlPhoneField(
+                          controller: _phoneController,
+                          decoration: InputDecoration(
+                            labelText: 'Phone Number *',
+                            labelStyle: const TextStyle(color: Colors.black54),
+                            filled: true,
+                            fillColor: Colors.white,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12), // Adjust padding slightly
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Colors.black26),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Colors.black26),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Colors.black87),
+                            ),
+                            counterText: "", // 🚀 Hide the character counter
+                          ),
+                          initialCountryCode: 'US',
+                          onChanged: (phone) {
+                            _completePhoneNumber = phone.completeNumber;
+                          },
+                          validator: (value) {
+                            if (value == null || value.number.isEmpty) {
+                              return 'Please enter your phone number';
+                            }
+                            // You might want to add more robust phone number validation here
+                            return null;
+                          },
                         ),
                       ),
-                      initialCountryCode: 'US',
-                      onChanged: (phone) {
-                        _completePhoneNumber = phone.completeNumber;
-                      },
-                      validator: (value) {
-                        if (value == null || value.number.isEmpty) {
-                          return 'Please enter your phone number';
-                        }
-                        return null;
-                      },
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
 
-                  // 🚀 DYNAMIC VERIFY/TIMER BUTTON
-                  SizedBox(
-                    height: 55, // Match the height of the phone field input
-                    child: ElevatedButton(
-                      // 💡 Disable if loading OR if the timer is running
-                      onPressed: (_isLoading || (_isCodeSent && _resendTime > 0))
-                          ? null
-                          : () {
-                        if (_phoneController.text.trim().isNotEmpty) {
-                          // Call verifyPhone, which will start the timer
-                          verifyPhone();
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text("Please enter a phone number to verify")),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      child: Text(
-                        // 💡 Dynamically show the timer or the "Verify/Resend" text
-                        _isCodeSent && _resendTime > 0
-                            ? 'Resend in ($_resendTime s)'
-                            : _isCodeSent ? 'Resend' : 'Verify',
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ],
+                    _buildVerificationWidget(),
+                    
+                    // // 🚀 VERIFY BUTTON - Optimized Alignment
+                    // SizedBox(
+                    //   height: 58, // 🔑 Slightly less than IntlPhoneField height,
+                    //   // or try 60 if you want it to fill completely.
+                    //   // This allows the Align widget to shift it.
+                    //   child: Align( // 🔑 Use Align to adjust vertical position within its SizedBox
+                    //     alignment: Alignment.center, // Center the button text/loader
+                    //     child: ElevatedButton(
+                    //       onPressed: (_isLoading || (_isCodeSent && _resendTime > 0))
+                    //           ? null
+                    //           : () {
+                    //         // Validate only the phone field before calling verifyPhone
+                    //         if (_formKey.currentState!.validate()) { // Validate form to catch phone number validation
+                    //           if (_phoneController.text.trim().isNotEmpty) {
+                    //             verifyPhone();
+                    //           } else {
+                    //             ScaffoldMessenger.of(context).showSnackBar(
+                    //               const SnackBar(
+                    //                   content: Text("Please enter a phone number to verify")),
+                    //             );
+                    //           }
+                    //         }
+                    //       },
+                    //       style: ElevatedButton.styleFrom(
+                    //         backgroundColor: Colors.black,
+                    //         shape: RoundedRectangleBorder(
+                    //           borderRadius: BorderRadius.circular(8),
+                    //         ),
+                    //         padding: const EdgeInsets.symmetric(horizontal: 12),
+                    //       ),
+                    //       child: _isLoading // Use _isLoading from AddAddressPage for overall loading, not _isVerifying from OtpScreen
+                    //           ? const SizedBox(
+                    //         width: 20, // Adjust size for better fit
+                    //         height: 20,
+                    //         child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    //       )
+                    //           : Text(
+                    //         _isCodeSent && _resendTime > 0
+                    //             ? 'Resend ($_resendTime s)' // Shorter text for better fit
+                    //             : _isCodeSent ? 'Resend' : 'Verify',
+                    //         style: const TextStyle(color: Colors.white),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                  ],
+                ),
               ),
 
               _buildTextField('Alternate Phone number', _altPhoneController,
@@ -380,6 +415,73 @@ class _AddAddressPageState extends State<AddAddressPage> {
         ),
       ),
     );
+  }
+
+  Widget _buildVerificationWidget() {
+    if (_isCurrentPhoneVerified()) {
+      // Case 1: Phone is verified (show badge)
+      return Container(
+        height: 58,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.green.shade50,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.green.shade400),
+        ),
+        child: const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
+            Text(
+              'Verified',
+              style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      );
+    } else {
+      // Case 2: Phone is NOT verified (show Verify/Resend button)
+      return SizedBox(
+        height: 58,
+        child: Align(
+          alignment: Alignment.center,
+          child: ElevatedButton(
+            onPressed: (_isLoading || (_isCodeSent && _resendTime > 0))
+                ? null
+                : () {
+              if (_formKey.currentState!.validate()) {
+                if (_phoneController.text.trim().isNotEmpty) {
+                  verifyPhone();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Please enter a phone number to verify")),
+                  );
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.black,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10), // Reduced padding for shorter text
+            ),
+            child: _isLoading
+                ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+            )
+                : Text(
+              _isCodeSent && _resendTime > 0
+                  ? 'Resend ($_resendTime s)'
+                  : _isCodeSent ? 'Resend' : 'Verify',
+              style: const TextStyle(color: Colors.white, fontSize: 12), // Smaller font for timer
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
@@ -460,4 +562,5 @@ class _AddAddressPageState extends State<AddAddressPage> {
       ),
     );
   }
+
 }
