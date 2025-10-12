@@ -28,6 +28,7 @@ class _AddressState extends State<Address> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
+            tooltip: "Add new address",
             onPressed: () {
               Navigator.push(
                 context,
@@ -49,18 +50,29 @@ class _AddressState extends State<Address> {
           final docs = snapshot.data!.docs;
 
           if (docs.isEmpty) {
-            return const Center(child: Text("No addresses added yet"));
+            return const Center(
+              child: Text(
+                "No addresses added yet",
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ),
+            );
           }
 
           return ListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             itemCount: docs.length,
             itemBuilder: (context, index) {
               final data = docs[index].data();
               final docId = docs[index].id;
 
+              final String name = data['fullName'] ?? 'No name';
+              final String address = "${data['house'] ?? ''}, ${data['city'] ?? ''}";
+              final String phone = data['phone'] ?? 'No phone number';
+              final String type = data['addressType'] ?? 'Other';
+
               return Dismissible(
                 key: ValueKey(docId),
-                direction: DismissDirection.endToStart, // swipe from right to left
+                direction: DismissDirection.endToStart,
                 background: Container(
                   color: Colors.red,
                   alignment: Alignment.centerRight,
@@ -68,7 +80,6 @@ class _AddressState extends State<Address> {
                   child: const Icon(Icons.delete, color: Colors.white, size: 28),
                 ),
                 confirmDismiss: (_) async {
-                  // 👇 show confirmation dialog
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (context) => AlertDialog(
@@ -88,7 +99,6 @@ class _AddressState extends State<Address> {
                     ),
                   );
 
-                  // only delete if user confirms
                   if (confirm == true) {
                     await FirebaseFirestore.instance
                         .collection('users')
@@ -101,7 +111,7 @@ class _AddressState extends State<Address> {
                     );
                     return true;
                   }
-                  return false; // cancel dismiss
+                  return false;
                 },
                 child: InkWell(
                   onTap: () {
@@ -115,26 +125,64 @@ class _AddressState extends State<Address> {
                       ),
                     );
                   },
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   child: Card(
                     margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: ListTile(
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          data['addressType'] == 'Home'
-                              ? Icons.home_outlined
-                              : Icons.work_outline,
-                          color: Colors.white,
-                        ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.black,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              type == 'Home' ? Icons.home_outlined : Icons.work_outline,
+                              color: Colors.white,
+                              size: 26,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  address,
+                                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.phone, size: 16, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      phone,
+                                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.grey),
+                        ],
                       ),
-                      title: Text(data['fullName']),
-                      subtitle: Text("${data['house']}, ${data['city']}"),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
                     ),
                   ),
                 ),

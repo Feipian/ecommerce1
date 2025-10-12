@@ -71,6 +71,11 @@ class _HomeState extends State<Home> {
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
+
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey,
+        showUnselectedLabels: true,
+
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),

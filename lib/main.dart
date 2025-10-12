@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'firebase_options.dart'; // generated automatically
 
+
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   // Initialize Firebase

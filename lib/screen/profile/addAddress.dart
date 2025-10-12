@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
+
+import 'OTP/otp_screen.dart';
 
 class AddAddressPage extends StatefulWidget {
   final String? docId; // For edit mode
   final Map<String, dynamic>? existingData;
   const AddAddressPage({super.key, this.docId, this.existingData});
+
 
   @override
   State<AddAddressPage> createState() => _AddAddressPageState();
@@ -13,7 +19,7 @@ class AddAddressPage extends StatefulWidget {
 
 class _AddAddressPageState extends State<AddAddressPage> {
   final _formKey = GlobalKey<FormState>();
-
+  String? _completePhoneNumber;
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _altPhoneController = TextEditingController();
@@ -23,6 +29,16 @@ class _AddAddressPageState extends State<AddAddressPage> {
   final TextEditingController _houseController = TextEditingController();
   final TextEditingController _roadController = TextEditingController();
   final TextEditingController _landmarkController = TextEditingController();
+
+  int _resendTime = 60; // Initial countdown time (e.g., 60 seconds)
+  Timer? _timer;
+  bool _isCodeSent = false; // Tracks if verification has been initiated
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   String addressType = 'Home';
 
@@ -48,7 +64,99 @@ class _AddAddressPageState extends State<AddAddressPage> {
     }
   }
 
-  Future<void> _saveAddress() async {
+
+  void _startResendTimer() {
+    _isCodeSent = true;
+    _resendTime = 60; // Reset to 60 seconds
+    _timer?.cancel(); // Cancel any existing timer
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_resendTime == 0) {
+        setState(() {
+          _timer?.cancel();
+          _isCodeSent = false; // Allow resending
+        });
+      } else {
+        setState(() {
+          _resendTime--;
+        });
+      }
+    });
+  }
+
+// ... (The entire AddAddressPage and _AddAddressPageState class definitions)
+
+// Remove the existing _showCodeDialog method entirely!
+// It is no longer needed.
+
+// Replace your existing verifyPhone method with this:
+  Future<void> verifyPhone() async {
+    final user = FirebaseAuth.instance.currentUser;
+    String? phone = _completePhoneNumber ?? _phoneController.text.trim();
+
+    if (phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter your phone number")),
+      );
+      return;
+    }
+
+    // Set loading state while waiting for SMS
+    setState(() => _isLoading = true);
+
+    try {
+      FirebaseAuth auth = FirebaseAuth.instance;
+
+      await auth.verifyPhoneNumber(
+        phoneNumber: phone,
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          // ANDROID ONLY! Auto-verification
+          await auth.currentUser?.linkWithCredential(credential);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("✅ Phone verified automatically")),
+
+          );
+          // If auto-verified, proceed to save address
+          _saveAddress(skipVerification: true);
+        },
+        verificationFailed: (FirebaseAuthException error) {
+          setState(() => _isLoading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('❌ Verification failed: ${error.message}')),
+          );
+        },
+        codeSent: (String verificationId, int? forceResendingToken) async {
+          // 🚀 KEY CHANGE: Navigate to the new OtpScreen
+          setState(() => _isLoading = false); // Stop loader on current page
+
+          // 🚀 START THE TIMER HERE
+          _startResendTimer();
+
+          // Pass the verificationId and a callback to save the address later
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => OtpScreen(
+                verificationId: verificationId,
+                // When the OTP is successfully entered, this function is called:
+                onVerificationSuccess: () => _saveAddress(skipVerification: true),
+              ),
+            ),
+          );
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          setState(() => _isLoading = false);
+        },
+      );
+    } catch (e) {
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("❌ Error verifying phone number")),
+      );
+    }
+  }
+
+  Future<void> _saveAddress({bool skipVerification = false}) async {
     if (!_formKey.currentState!.validate()) return;
 
     final user = FirebaseAuth.instance.currentUser;
@@ -59,11 +167,17 @@ class _AddAddressPageState extends State<AddAddressPage> {
       return;
     }
 
+    // Check if phone number is verified, and if not, verify it first.
+    if (!skipVerification && (user.phoneNumber == null || user.phoneNumber!.isEmpty)) {
+      await verifyPhone();
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     final addressData = {
       'fullName': _nameController.text.trim(),
-      'phone': _phoneController.text.trim(),
+      'phone': _completePhoneNumber ?? _phoneController.text.trim(),
       'altPhone': _altPhoneController.text.trim(),
       'pincode': _pincodeController.text.trim(),
       'state': _stateController.text.trim(),
@@ -76,11 +190,10 @@ class _AddAddressPageState extends State<AddAddressPage> {
     };
 
     try {
-      final ref = await FirebaseFirestore.instance
+      final ref = FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
           .collection('addresses');
-          // .add(addressData);
 
       if (widget.docId != null) {
         // Update existing address
@@ -88,7 +201,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("✏️ Address Updated Successfully")),
         );
-      }else{
+      } else {
         // Add new address
         await ref.add(addressData);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -108,6 +221,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
 
   @override
   Widget build(BuildContext context) {
+
     final isEditMode = widget.docId != null;
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
@@ -126,8 +240,84 @@ class _AddAddressPageState extends State<AddAddressPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildTextField('Full Name', _nameController),
-              _buildTextField('Phone number', _phoneController,
-                  keyboardType: TextInputType.phone),
+
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end, // Align items to the bottom
+                children: [
+                  Expanded(
+                    child: IntlPhoneField(
+                      controller: _phoneController,
+                      decoration: InputDecoration(
+                        labelText: 'Phone Number *',
+                        labelStyle: const TextStyle(color: Colors.black54),
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding:
+                        const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.black26),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.black26),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.black87),
+                        ),
+                      ),
+                      initialCountryCode: 'US',
+                      onChanged: (phone) {
+                        _completePhoneNumber = phone.completeNumber;
+                      },
+                      validator: (value) {
+                        if (value == null || value.number.isEmpty) {
+                          return 'Please enter your phone number';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 🚀 DYNAMIC VERIFY/TIMER BUTTON
+                  SizedBox(
+                    height: 55, // Match the height of the phone field input
+                    child: ElevatedButton(
+                      // 💡 Disable if loading OR if the timer is running
+                      onPressed: (_isLoading || (_isCodeSent && _resendTime > 0))
+                          ? null
+                          : () {
+                        if (_phoneController.text.trim().isNotEmpty) {
+                          // Call verifyPhone, which will start the timer
+                          verifyPhone();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text("Please enter a phone number to verify")),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      child: Text(
+                        // 💡 Dynamically show the timer or the "Verify/Resend" text
+                        _isCodeSent && _resendTime > 0
+                            ? 'Resend in ($_resendTime s)'
+                            : _isCodeSent ? 'Resend' : 'Verify',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
               _buildTextField('Alternate Phone number', _altPhoneController,
                   keyboardType: TextInputType.phone, required: false),
               _buildTextField('Pincode', _pincodeController,
@@ -194,7 +384,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
 
   Widget _buildTextField(String label, TextEditingController controller,
       {TextInputType? keyboardType,
-      bool required = true, // 👈 new optional flag
+        bool required = true, // 👈 new optional flag
       }
       ) {
     return Padding(
