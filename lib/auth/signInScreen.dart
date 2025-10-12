@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce/auth/forget.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import '../screen/home.dart';
+import '../screen/home/home.dart';
 
 class SignInScreen extends StatefulWidget {
   @override

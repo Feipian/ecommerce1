@@ -4,10 +4,10 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="phone validation auto fill pin code from SMS">
+    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="show verifyed icon when &#10;phone auth">
+      <change afterPath="$PROJECT_DIR$/lib/screen/profile/AddressFormWidgets.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/Address.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/Address.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/AddressVerificationMixin.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/AddressVerificationMixin.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screen/profile/addAddress.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/addAddress.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -26,7 +26,7 @@
     </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="AddrSwipeDelete" />
+        <entry key="$PROJECT_DIR$" value="autoFillPincode" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -62,7 +62,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "autoFillPincode",
+    "git-widget-placeholder": "verifyIconForPhoneAuth",
     "io.flutter.reload.alreadyRun": "true",
     "show.migrate.to.gradle.popup": "false"
   }
@@ -112,14 +112,23 @@
       <option name="project" value="LOCAL" />
       <updated>1760246532947</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="show verifyed icon when &#10;phone auth">
+      <option name="closed" value="true" />
+      <created>1760249375643</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1760249375643</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="change sign in sign out" />
     <MESSAGE value="implement swipe to delete feature for address page" />
     <MESSAGE value="phone validation auto fill pin code from SMS" />
-    <option name="LAST_COMMIT_MESSAGE" value="phone validation auto fill pin code from SMS" />
+    <MESSAGE value="show verifyed icon when &#10;phone auth" />
+    <option name="LAST_COMMIT_MESSAGE" value="show verifyed icon when &#10;phone auth" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -156,7 +165,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="Dart">
           <url>file://$PROJECT_DIR$/lib/screen/profile/addAddress.dart</url>
-          <line>236</line>
+          <line>149</line>
           <option name="timeStamp" value="26" />
         </line-breakpoint>
       </breakpoints>

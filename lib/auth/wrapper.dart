@@ -2,7 +2,7 @@ import 'package:ecommerce/auth/signInScreen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import '../screen/home.dart';
+import '../screen/home/home.dart';
 
 class Wrapper extends StatefulWidget {
   const Wrapper({super.key});
