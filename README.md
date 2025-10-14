@@ -3,7 +3,8 @@
 
 - [X] make sure user can change other phone number
 - [x] make sure user can append multiple phone number to his account
-- [ ] Where image store??
+- [X] Where image store??
+- [ ] When delete product, wishlist need to show this product already delete
 A new Flutter project.
 
 ## Getting Started
