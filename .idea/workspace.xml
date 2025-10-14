@@ -4,11 +4,17 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="show verifyed icon when &#10;phone auth">
-      <change afterPath="$PROJECT_DIR$/lib/screen/profile/AddressFormWidgets.dart" afterDir="false" />
+    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="Tidyup The Structure">
+      <change afterPath="$PROJECT_DIR$/lib/screen/home/product_list_page.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/screen/profile/notification.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/AddressVerificationMixin.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/AddressVerificationMixin.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/addAddress.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/addAddress.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/home/home.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/home/home.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/profile.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/profile.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/wishlist/ProductItem.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist_service.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,7 +32,7 @@
     </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="autoFillPincode" />
+        <entry key="$PROJECT_DIR$" value="TidyUpStructure" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -62,16 +68,18 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "verifyIconForPhoneAuth",
+    "git-widget-placeholder": "addProduct",
     "io.flutter.reload.alreadyRun": "true",
     "show.migrate.to.gradle.popup": "false"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\android\app" />
-      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\profile\wishlist" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\home" />
       <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\profile" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\profile\address" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\android\app" />
     </key>
   </component>
   <component name="RunManager">
@@ -120,7 +128,15 @@
       <option name="project" value="LOCAL" />
       <updated>1760249375643</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="Tidyup The Structure">
+      <option name="closed" value="true" />
+      <created>1760251078822</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1760251078822</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -128,7 +144,8 @@
     <MESSAGE value="implement swipe to delete feature for address page" />
     <MESSAGE value="phone validation auto fill pin code from SMS" />
     <MESSAGE value="show verifyed icon when &#10;phone auth" />
-    <option name="LAST_COMMIT_MESSAGE" value="show verifyed icon when &#10;phone auth" />
+    <MESSAGE value="Tidyup The Structure" />
+    <option name="LAST_COMMIT_MESSAGE" value="Tidyup The Structure" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -145,7 +162,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="Dart">
           <url>file://$PROJECT_DIR$/lib/screen/profile/profile.dart</url>
-          <line>151</line>
+          <line>200</line>
           <option name="timeStamp" value="8" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="Dart">
@@ -164,7 +181,7 @@
           <option name="timeStamp" value="25" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="Dart">
-          <url>file://$PROJECT_DIR$/lib/screen/profile/addAddress.dart</url>
+          <url>file://$PROJECT_DIR$/lib/screen/profile/address/addAddress.dart</url>
           <line>149</line>
           <option name="timeStamp" value="26" />
         </line-breakpoint>

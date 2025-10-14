@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce/screen/profile/paymetMethods.dart';
+import 'package:ecommerce/screen/profile/seller/sellerDashboard.dart';
+
 import 'package:ecommerce/screen/profile/wishlist/wishlist.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8,6 +10,7 @@ import '../../auth/signInScreen.dart';
 import 'address/Address.dart';
 import 'editProfile.dart';
 import 'myOrders.dart';
+import 'notification.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -21,6 +24,7 @@ class _ProfilePageState extends State<ProfilePage> {
   String userName = "User";
   String userEmail = "No email";
   String userGender = "Male";
+  String userRole = "buyer";
 
   @override
   void initState() {
@@ -43,6 +47,7 @@ class _ProfilePageState extends State<ProfilePage> {
         userName = (data['displayname'] ?? 'User').toLowerCase();
         userEmail = data['email'] ?? user.email ?? 'No email';
         userGender = data['gender'] ?? 'unknown';
+        userRole = data['role'] ?? 'buyer';
       });
     } else {
       // fallback if Firestore doc missing
@@ -50,6 +55,50 @@ class _ProfilePageState extends State<ProfilePage> {
         userName = (user.displayName ?? 'User').toLowerCase();
         userEmail = user.email ?? 'No email';
       });
+    }
+  }
+
+  Future<void> _becomeSeller() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final docRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+    final doc = await docRef.get();
+
+    if (doc.exists && doc.data()?['role'] == 'seller') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("You're already a seller!")),
+      );
+      return;
+    }
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Become a Seller"),
+        content: const Text(
+          "Do you want to become a seller? You'll be able to add and manage your products.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Yes, continue"),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await docRef.update({'role': 'seller'});
+      setState(() => userRole = 'seller');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("🎉 You are now a seller!")),
+      );
     }
   }
 
@@ -156,8 +205,16 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ],
                     ),
+
+
+
                   ),
+
+
                 ],
+
+
+
               ),
             ),
 
@@ -255,6 +312,50 @@ class _ProfilePageState extends State<ProfilePage> {
               },
             ),
             const Divider(thickness: 1, color: Colors.black12),
+
+            /// --- Notifications ---
+            ListTile(
+              leading: const Icon(Icons.notifications_none, color: Colors.black87),
+              title: const Text(
+                "Notifications",
+                style: TextStyle(color: Colors.black87),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios,
+                  size: 16, color: Colors.black54),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const NotificationsPage()),
+                );
+              },
+            ),
+            const Divider(thickness: 1, color: Colors.black12),
+
+
+            ListTile(
+              leading: const Icon(Icons.store_outlined, color: Colors.black87),
+              title: Text(
+                userRole == 'seller' ? "Manage My Store" : "Become a Seller",
+                style: const TextStyle(color: Colors.black87),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black54),
+              onTap: () {
+                if (userRole == 'seller') {
+                  // TODO: navigate to Seller Dashboard page
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SellerDashboard()),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Opening Seller Dashboard...")),
+                  );
+                } else {
+                  _becomeSeller();
+                }
+              },
+            ),
+            const Divider(thickness: 1, color: Colors.black12),
+
 
             const SizedBox(height: 30),
 

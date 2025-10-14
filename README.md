@@ -1,9 +1,9 @@
 # ecommerce
 
-- [ ] When user purchase product, need to make sure , the 
-- [ ] make sure user can change other phone number
-- [ ] make sure user can append multiple phone number to his account
 
+- [X] make sure user can change other phone number
+- [x] make sure user can append multiple phone number to his account
+- [ ] Where image store??
 A new Flutter project.
 
 ## Getting Started

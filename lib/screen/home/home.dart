@@ -1,3 +1,4 @@
+import 'package:ecommerce/screen/home/product_list_page.dart';
 import 'package:ecommerce/screen/profile/profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +27,7 @@ class _HomeState extends State<Home> {
 
   // Example pages for navigation
   static final List<Widget> _pages = <Widget>[
-    Center(child: Text("Home Page")),
+    const ProductListPage(),
     Center(child: Text("Categories Page")),
     Center(child: Text("Cart Page")),
     Center(child: Text("Notifications Page")),

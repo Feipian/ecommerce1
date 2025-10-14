@@ -18,6 +18,7 @@ class WishlistPage extends StatelessWidget {
         foregroundColor: Colors.black,
         elevation: 0.5,
       ),
+
       body: StreamBuilder<QuerySnapshot>(
         stream: wishlistService.wishlistStream,
         builder: (context, snapshot) {
@@ -36,9 +37,6 @@ class WishlistPage extends StatelessWidget {
                   const SizedBox(height: 12),
                   const Text("No items in your wishlist yet",
                       style: TextStyle(color: Colors.black54, fontSize: 16)),
-                  const SizedBox(height: 6),
-                  const Text("Tap the ❤️ icon on a product to add it here.",
-                      style: TextStyle(color: Colors.black45, fontSize: 14)),
                 ],
               ),
             );
@@ -47,12 +45,51 @@ class WishlistPage extends StatelessWidget {
           return ListView.builder(
             itemCount: wishlist.length,
             itemBuilder: (context, index) {
-              final item = wishlist[index].data() as Map<String, dynamic>;
-              return ListTile(
-                leading: Image.network(item['image'], width: 60, height: 60),
-                title: Text(item['name']),
-                subtitle: Text("\$${item['price']}"),
-                trailing: const Icon(Icons.favorite, color: Colors.red),
+              final doc = wishlist[index];
+              final item = doc.data() as Map<String, dynamic>;
+              final productId = doc.id;
+
+              return Dismissible(
+                key: Key(productId),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  color: Colors.redAccent,
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: const Icon(Icons.delete, color: Colors.white),
+                ),
+                confirmDismiss: (direction) async {
+                  return await showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text("Remove from Wishlist?"),
+                      content: Text("Are you sure you want to remove ${item['name']}?"),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          child: const Text("Cancel"),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+                          onPressed: () => Navigator.of(context).pop(true),
+                          child: const Text("Remove"),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                onDismissed: (_) async {
+                  await wishlistService.removeFromWishlist(productId);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("${item['name']} removed from wishlist")),
+                  );
+                },
+                child: ListTile(
+                  leading: Image.network(item['image'], width: 60, height: 60, fit: BoxFit.cover),
+                  title: Text(item['name']),
+                  subtitle: Text("\$${item['price']}"),
+                  trailing: const Icon(Icons.favorite, color: Colors.red),
+                ),
               );
             },
           );
