@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce/screen/profile/paymetMethods.dart';
 import 'package:ecommerce/screen/profile/seller/sellerDashboard.dart';
+import 'package:ecommerce/screen/profile/seller/sellerDashboardWeb.dart';
 
 import 'package:ecommerce/screen/profile/wishlist/wishlist.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import 'address/Address.dart';
 import 'editProfile.dart';
 import 'myOrders.dart';
 import 'notification.dart';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -344,7 +347,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   // TODO: navigate to Seller Dashboard page
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const SellerDashboard()),
+                    MaterialPageRoute(builder: (context) => kIsWeb ? SellerDashboardWeb(): SellerDashboard()),
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Opening Seller Dashboard...")),
