@@ -27,3 +27,13 @@ doc/api/
 .flutter-plugins-dependencies
 ./android/app/google-services.json
 firebase_options.dart
+
+
+bin/
+obj/
+appsettings.Development.json
+*.db
+*.db-shm
+*.db-wal
+.vs/
+.vscode/

@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "EFGetStarted": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
