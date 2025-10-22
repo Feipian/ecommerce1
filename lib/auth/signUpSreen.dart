@@ -1,10 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce/auth/signInScreen.dart';
 import 'package:ecommerce/auth/wrapper.dart';
+import 'package:ecommerce/service/app_database.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:drift/drift.dart' as drift;
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -18,31 +20,40 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  final AppDatabase db = AppDatabase();
+
   Future<void> signUp() async {
     try {
-      // Create user in Firebase Auth
-      UserCredential userCredential = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
+      // 1️⃣ Create user in Firebase Auth
+      UserCredential userCredential =
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
 
-      // Get the created user
-      User? user = userCredential.user;
+      final user = userCredential.user;
+      if (user == null) return;
 
-      if (user != null) {
-        // Save user info to Firestore
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-          'uid': user.uid,
-          'email': user.email,
-          'displayName': '',
-          'photoURL': '',
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-      }
+      // 2️⃣ Insert to local Drift SQLite
+      await db.insertUser(
+        UsersCompanion.insert(
+          firebaseUid: user.uid,
+          email: user.email ?? '',
+          displayName: drift.Value(user.displayName ?? ''),
+          photoURL: drift.Value(user.photoURL ?? ''),
+          createdAt: DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
+          gender: const drift.Value(''),
+          phoneNumber: const drift.Value(''),
+          address: const drift.Value(''),
+          city: const drift.Value(''),
+          state: const drift.Value(''),
+          zipCode: const drift.Value(''),
+          country: const drift.Value(''),
+        ),
+      );
 
-      // Go to wrapper after signup success
-      Get.to(Wrapper());
+      // 3️⃣ Go to wrapper screen
+      Get.offAll(() => const Wrapper());
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred.';
       if (e.code == 'email-already-in-use') {
@@ -50,18 +61,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
       } else if (e.code == 'invalid-email') {
         message = 'Invalid email format.';
       } else if (e.code == 'weak-password') {
-        message = 'Your password is too weak.';
+        message = 'Password is too weak.';
       }
 
-      Get.snackbar('Sign Up Failed', message,
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white);
+      Get.snackbar(
+        'Sign Up Failed',
+        message,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
     } catch (e) {
-      Get.snackbar('Error', e.toString(),
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white);
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
     }
   }
 
@@ -76,25 +93,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     const SizedBox(height: 20),
-
-                    // 🔙 Back button
                     Align(
                       alignment: Alignment.topLeft,
                       child: IconButton(
                         icon: const Icon(Icons.arrow_back,
                             size: 28, color: Colors.black),
-                        onPressed: () {
-                          Get.off(() => SignInScreen());
-                        },
+                        onPressed: () => Get.off(() =>  SignInScreen()),
                       ),
                     ),
-
                     const SizedBox(height: 40),
-
-                    // App name
                     Text(
                       "Shoepify",
                       style: GoogleFonts.pacifico(
@@ -102,10 +111,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 30),
-
-                    // Create account text
                     const Text(
                       "Create an account",
                       style: TextStyle(
@@ -113,21 +119,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     Text(
                       "Enter your email to sign up for this app",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
-
                     const SizedBox(height: 24),
 
-                    // Email text field
+                    // Email
                     TextField(
                       controller: emailController,
                       decoration: InputDecoration(
@@ -145,7 +145,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 16),
 
-                    // Password Field with eye icon
+                    // Password
                     TextField(
                       controller: passwordController,
                       obscureText: _obscurePassword,
@@ -176,11 +176,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 20),
 
-                    // Continue button
+                    // Register button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () => signUp(),
+                        onPressed: signUp,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.black,
                           foregroundColor: Colors.white,
@@ -199,14 +199,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
             ),
-
-            // Footer - fixed at bottom
             Padding(
               padding: const EdgeInsets.only(bottom: 20.0),
               child: Text.rich(
                 TextSpan(
-                  text:
-                  "By reading and accepting our continue, you agree to our ",
+                  text: "By continuing, you agree to our ",
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   children: const [
                     TextSpan(

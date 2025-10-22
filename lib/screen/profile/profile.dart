@@ -345,10 +345,10 @@ class _ProfilePageState extends State<ProfilePage> {
               onTap: () {
                 if (userRole == 'seller') {
                   // TODO: navigate to Seller Dashboard page
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => kIsWeb ? SellerDashboardWeb(): SellerDashboard()),
-                  );
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(builder: (context) => kIsWeb ? SellerDashboardWeb(): SellerDashboard()),
+                  // );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Opening Seller Dashboard...")),
                   );

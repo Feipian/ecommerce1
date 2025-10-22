@@ -5,16 +5,28 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="Tidyup The Structure">
-      <change afterPath="$PROJECT_DIR$/lib/screen/home/product_list_page.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/screen/profile/notification.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/service/database_helper.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/home/home.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/home/home.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI.sln" beforeDir="false" afterPath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI.sln" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI/.dockerignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI/EcommerceWebAPI.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI/EcommerceWebAPI.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI/Models/User.cs" beforeDir="false" afterPath="$PROJECT_DIR$/EcommerceWebAPI/EcommerceWebAPI/Models/User.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/auth/signUpSreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/auth/signUpSreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screen/profile/profile.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/profile.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/wishlist/ProductItem.dart" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/wishlist/wishlist_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboardWeb.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboardWeb.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboardWeb_stub.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboardWeb_stub.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/service/product_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/service/product_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/service/storage_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/service/storage_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/service/api_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/service/app_database.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/linux/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/linux/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/linux/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/linux/flutter/generated_plugins.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,7 +44,7 @@
     </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="TidyUpStructure" />
+        <entry key="$PROJECT_DIR$" value="dockrizeC#" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -68,7 +80,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "addProduct",
+    "git-widget-placeholder": "UsingSqliteAndORM",
     "io.flutter.reload.alreadyRun": "true",
     "show.migrate.to.gradle.popup": "false"
   }
@@ -82,11 +94,15 @@
       <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\android\app" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Flutter.main.dart">
     <configuration name="main.dart" type="FlutterRunConfigurationType" factoryName="Flutter">
       <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />
       <method v="2" />
     </configuration>
+    <list>
+      <item itemvalue="Flutter.main.dart" />
+      <item itemvalue="Flutter.Main.dart" />
+    </list>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -184,6 +200,11 @@
           <url>file://$PROJECT_DIR$/lib/screen/profile/address/addAddress.dart</url>
           <line>149</line>
           <option name="timeStamp" value="26" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="Dart">
+          <url>file://$PROJECT_DIR$/lib/auth/signUpSreen.dart</url>
+          <line>36</line>
+          <option name="timeStamp" value="35" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

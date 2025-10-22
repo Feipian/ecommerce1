@@ -4,6 +4,8 @@ namespace EcommerceWebAPI.Models
 {
     public class User
     {
+        public string FirebaseUid { get; set; } = string.Empty;
+        public string PhotoURL { get; set; } = string.Empty;
         public int Id { get; set; }
         public string Email { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;

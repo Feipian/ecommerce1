@@ -1,9 +1,0 @@
-**/bin/
-**/obj/
-**/.vs/
-**/.vscode/
-**/*.user
-**/*.bak
-**/*.tmp
-**/appsettings.Development.json
-**/Migrations/
