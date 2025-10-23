@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../service/app_database.dart';
+import 'package:ecommerce/service/app_database.dart';
+import 'package:drift/drift.dart' as drift;
+import 'package:flutter/material.dart';
 
 class EditProfilePage extends StatefulWidget {
-  final String? currentName;
-  final String? currentGender;
-  final String? email;
+  final String? firebaseUid;
 
-  const EditProfilePage({
-    Key? key,
-    this.currentName,
-    this.currentGender,
-    this.email,
-  }) : super(key: key);
+  const EditProfilePage({Key? key, this.firebaseUid}) : super(key: key);
 
   @override
   State<EditProfilePage> createState() => _EditProfilePageState();
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
-  final userId = FirebaseAuth.instance.currentUser?.uid;
+  final db = AppDatabase();
 
   String userName = '';
   String userGender = '';
@@ -35,43 +30,39 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> _loadUserInfo() async {
-    if (userId == null) return;
+    if (widget.firebaseUid == null) return;
 
-    final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
-    final docSnap = await docRef.get();
+    final user = await db.getUserByUid(widget.firebaseUid!);
 
-    if (docSnap.exists) {
-      final data = docSnap.data()!;
-
-      // ✅ Ensure gender field exists
-      if (!data.containsKey('gender')) {
-        await docRef.update({'gender': 'unknown'});
-        data['gender'] = 'unknown';
-      }
-
+    if (user != null) {
       setState(() {
-        userName = data['displayname'] ?? 'Unknown';
-        userGender = data['gender'] ?? 'unknown';
-        userEmail = FirebaseAuth.instance.currentUser?.email ?? 'No Email';
+        userName = user.displayName;
+        userGender = user.gender;
+        userEmail = user.email;
 
         _nameController.text = userName;
-        _selectedGender = userGender;
+        _selectedGender = userGender.isNotEmpty ? userGender : 'unknown';
       });
     }
   }
 
   Future<void> _saveProfile() async {
-    if (userId == null) return;
+    if (widget.firebaseUid == null) return;
 
-    await FirebaseFirestore.instance.collection('users').doc(userId).update({
-      'displayname': _nameController.text.trim(),
-      'gender': _selectedGender ?? 'unknown',
-    });
+    final user = await db.getUserByUid(widget.firebaseUid!);
+    if (user != null) {
+      final updated = UsersCompanion(
+        displayName: drift.Value(_nameController.text.trim()),
+        gender: drift.Value(_selectedGender ?? 'unknown'),
+      );
 
-    Navigator.pop(context, {
-      'displayname': _nameController.text.trim(),
-      'gender': _selectedGender ?? 'unknown',
-    });
+      await db.update(db.users).replace(user.copyWithCompanion(updated));
+
+      Navigator.pop(context, {
+        'displayname': _nameController.text.trim(),
+        'gender': _selectedGender ?? 'unknown',
+      });
+    }
   }
 
   @override
@@ -89,7 +80,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            /// --- Avatar Section (based on gender) ---
             CircleAvatar(
               radius: 50,
               backgroundColor: Colors.grey.shade300,
@@ -101,10 +91,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 color: Colors.black87,
               ),
             ),
-
             const SizedBox(height: 20),
 
-            /// --- Email Display (Non Editable) ---
+            // Email display (non-editable)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
@@ -131,7 +120,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
             const SizedBox(height: 16),
 
-            /// --- Name Field ---
+            // Name Field
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
@@ -151,7 +140,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
             const SizedBox(height: 16),
 
-            /// --- Gender Selection ---
+            // Gender Dropdown
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
@@ -182,7 +171,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
             const SizedBox(height: 30),
 
-            /// --- Save Button ---
+            // Save Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

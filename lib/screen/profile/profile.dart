@@ -1,19 +1,18 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:ecommerce/screen/profile/paymetMethods.dart';
+import 'package:ecommerce/screen/profile/wishlist/wishlist.dart';
 import 'package:ecommerce/screen/profile/seller/sellerDashboard.dart';
 import 'package:ecommerce/screen/profile/seller/sellerDashboardWeb.dart';
-
-import 'package:ecommerce/screen/profile/wishlist/wishlist.dart';
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:ecommerce/screen/profile/address/Address.dart';
+import 'package:ecommerce/screen/profile/editProfile.dart';
+import 'package:ecommerce/screen/profile/myOrders.dart';
+import 'package:ecommerce/screen/profile/notification.dart';
 import '../../auth/signInScreen.dart';
-import 'address/Address.dart';
-import 'editProfile.dart';
-import 'myOrders.dart';
-import 'notification.dart';
-
+import '../../service/app_database.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:drift/drift.dart' as drift;
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -23,11 +22,13 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final _auth = FirebaseAuth.instance;
+  final db = AppDatabase();
+
   String userName = "User";
   String userEmail = "No email";
   String userGender = "Male";
   String userRole = "buyer";
+  String userUid = "";
 
   @override
   void initState() {
@@ -35,45 +36,32 @@ class _ProfilePageState extends State<ProfilePage> {
     _loadUserInfo();
   }
 
-  void _loadUserInfo() async {
-    final user = _auth.currentUser;
-    if (user == null) return;
+  /// Load user info from SQLite
+  Future<void> _loadUserInfo() async {
+    // ✅ Replace this with your actual local auth system
+    // Example: saved UID from login (use shared_preferences or SQLite)
 
-    final doc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .get();
+    final fb.User? firebaseUser = fb.FirebaseAuth.instance.currentUser;
+    if (firebaseUser == null) return; // no user logged in
+    final currentUid = firebaseUser.uid;
 
-    if (doc.exists) {
-      final data = doc.data()!;
+    final user = await db.getUserByUid(currentUid);
+    if (user != null) {
       setState(() {
-        userName = (data['displayname'] ?? 'User').toLowerCase();
-        userEmail = data['email'] ?? user.email ?? 'No email';
-        userGender = data['gender'] ?? 'unknown';
-        userRole = data['role'] ?? 'buyer';
+        userUid = user.firebaseUid;
+        userName = user.displayName.isNotEmpty ? user.displayName : 'User';
+        userEmail = user.email;
+        userGender = user.gender.isNotEmpty ? user.gender : 'unknown';
+        userRole = user.role.isNotEmpty ? user.role : 'buyer';
       });
     } else {
-      // fallback if Firestore doc missing
-      setState(() {
-        userName = (user.displayName ?? 'User').toLowerCase();
-        userEmail = user.email ?? 'No email';
-      });
+      debugPrint('⚠️ No user found with UID: $currentUid');
     }
   }
 
+  /// Change role to seller in SQLite
   Future<void> _becomeSeller() async {
-    final user = _auth.currentUser;
-    if (user == null) return;
-
-    final docRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
-    final doc = await docRef.get();
-
-    if (doc.exists && doc.data()?['role'] == 'seller') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("You're already a seller!")),
-      );
-      return;
-    }
+    if (userUid.isEmpty) return;
 
     final confirm = await showDialog<bool>(
       context: context,
@@ -96,7 +84,10 @@ class _ProfilePageState extends State<ProfilePage> {
     );
 
     if (confirm == true) {
-      await docRef.update({'role': 'seller'});
+      await (db.update(db.users)
+        ..where((tbl) => tbl.firebaseUid.equals(userUid)))
+          .write(const UsersCompanion(role: drift.Value('seller')));
+
       setState(() => userRole = 'seller');
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -105,14 +96,12 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  /// Local logout — optional if not using Firebase
   Future<void> _logout(BuildContext context) async {
-    await _auth.signOut();
-    if (!mounted) return;
-
-    // 🔹 Navigate to login screen
+    // clear your local auth data here if needed (e.g., shared_preferences)
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => SignInScreen()),
+      MaterialPageRoute(builder: (context) =>  SignInScreen()),
     );
   }
 
@@ -138,7 +127,6 @@ class _ProfilePageState extends State<ProfilePage> {
               color: Colors.grey.shade100,
               child: Row(
                 children: [
-                  // --- Profile Avatar (FontAwesome icon changes based on gender) ---
                   CircleAvatar(
                     radius: 40,
                     backgroundColor: Colors.grey.shade300,
@@ -151,8 +139,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                   const SizedBox(width: 16),
-
-                  // --- Name, Email, and Edit Profile ---
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,9 +175,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) => EditProfilePage(
-                                  currentName: userName,
-                                  currentGender: userGender,
-                                  email: userEmail,
+                                  firebaseUid: userUid,
                                 ),
                               ),
                             );
@@ -201,23 +185,22 @@ class _ProfilePageState extends State<ProfilePage> {
                                 userName = result['displayname'];
                                 userGender = result['gender'];
                               });
-                              await _auth.currentUser!
-                                  .updateDisplayName(result['name']);
+
+                              await (db.update(db.users)
+                                ..where((tbl) => tbl.firebaseUid.equals(userUid)))
+                                  .write(
+                                UsersCompanion(
+                                  displayName: drift.Value(userName),
+                                  gender: drift.Value(userGender),
+                                ),
+                              );
                             }
                           },
                         ),
                       ],
                     ),
-
-
-
                   ),
-
-
                 ],
-
-
-
               ),
             ),
 
@@ -238,18 +221,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
             const SizedBox(height: 10),
 
-            /// --- My Orders ---
             ListTile(
               leading: const Icon(Icons.shopping_bag_outlined,
                   color: Colors.black87),
-              title: const Text(
-                "My Orders",
-                style: TextStyle(color: Colors.black87),
-              ),
+              title: const Text("My Orders"),
               trailing: const Icon(Icons.arrow_forward_ios,
                   size: 16, color: Colors.black54),
               onTap: () {
-                // 🔹 Navigate to My Orders Page
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const MyOrdersPage()),
@@ -258,14 +236,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             const Divider(thickness: 1, color: Colors.black12),
 
-            /// --- Saved Addresses ---
             ListTile(
               leading: const Icon(Icons.location_on_outlined,
                   color: Colors.black87),
-              title: const Text(
-                "Saved Addresses",
-                style: TextStyle(color: Colors.black87),
-              ),
+              title: const Text("Saved Addresses"),
               trailing: const Icon(Icons.arrow_forward_ios,
                   size: 16, color: Colors.black54),
               onTap: () {
@@ -277,14 +251,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             const Divider(thickness: 1, color: Colors.black12),
 
-            /// --- Payment Methods ---
             ListTile(
-              leading: const Icon(Icons.credit_card_outlined,
-                  color: Colors.black87),
-              title: const Text(
-                "Payment Methods",
-                style: TextStyle(color: Colors.black87),
-              ),
+              leading:
+              const Icon(Icons.credit_card_outlined, color: Colors.black87),
+              title: const Text("Payment Methods"),
               trailing: const Icon(Icons.arrow_forward_ios,
                   size: 16, color: Colors.black54),
               onTap: () {
@@ -297,14 +267,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             const Divider(thickness: 1, color: Colors.black12),
 
-            /// --- Wishlist / Favorites ---
             ListTile(
               leading:
               const Icon(Icons.favorite_border, color: Colors.black87),
-              title: const Text(
-                "Wishlist / Favorites",
-                style: TextStyle(color: Colors.black87),
-              ),
+              title: const Text("Wishlist / Favorites"),
               trailing: const Icon(Icons.arrow_forward_ios,
                   size: 16, color: Colors.black54),
               onTap: () {
@@ -316,24 +282,21 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             const Divider(thickness: 1, color: Colors.black12),
 
-            /// --- Notifications ---
             ListTile(
-              leading: const Icon(Icons.notifications_none, color: Colors.black87),
-              title: const Text(
-                "Notifications",
-                style: TextStyle(color: Colors.black87),
-              ),
+              leading:
+              const Icon(Icons.notifications_none, color: Colors.black87),
+              title: const Text("Notifications"),
               trailing: const Icon(Icons.arrow_forward_ios,
                   size: 16, color: Colors.black54),
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const NotificationsPage()),
+                  MaterialPageRoute(
+                      builder: (context) => const NotificationsPage()),
                 );
               },
             ),
             const Divider(thickness: 1, color: Colors.black12),
-
 
             ListTile(
               leading: const Icon(Icons.store_outlined, color: Colors.black87),
@@ -341,17 +304,22 @@ class _ProfilePageState extends State<ProfilePage> {
                 userRole == 'seller' ? "Manage My Store" : "Become a Seller",
                 style: const TextStyle(color: Colors.black87),
               ),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black54),
+              trailing: const Icon(Icons.arrow_forward_ios,
+                  size: 16, color: Colors.black54),
               onTap: () {
                 if (userRole == 'seller') {
-                  // TODO: navigate to Seller Dashboard page
-                  // Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(builder: (context) => kIsWeb ? SellerDashboardWeb(): SellerDashboard()),
-                  // );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Opening Seller Dashboard...")),
                   );
+                  // You can uncomment this once your seller dashboard works:
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => kIsWeb
+                  //         ? const SellerDashboardWeb()
+                  //         : const SellerDashboard(),
+                  //   ),
+                  // );
                 } else {
                   _becomeSeller();
                 }
@@ -359,10 +327,8 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             const Divider(thickness: 1, color: Colors.black12),
 
-
             const SizedBox(height: 30),
 
-            /// --- Logout Button ---
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: OutlinedButton.icon(
@@ -374,16 +340,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.black45),
                   foregroundColor: Colors.black87,
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 10),
                   minimumSize: const Size(double.infinity, 45),
                 ),
-                onPressed: () async {
-                  await _logout(context);
-                },
+                onPressed: () => _logout(context),
               ),
             ),
-
             const SizedBox(height: 30),
           ],
         ),

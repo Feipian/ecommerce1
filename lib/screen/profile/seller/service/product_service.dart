@@ -16,7 +16,8 @@
 //     required String price,
 //     required String image,
 //     required String description,
-//     String? videoUrl, Uint8List? videoBytes, // New parameter for pre-uploaded video URL
+//     String? videoUrl,
+//     Uint8List? videoBytes, // New parameter for pre-uploaded video URL
 //   }) async {
 //     try {
 //       // 1️⃣ Create product ID

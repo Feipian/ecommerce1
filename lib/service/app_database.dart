@@ -20,6 +20,7 @@ class Users extends Table {
   TextColumn get state => text().withDefault(const Constant(''))();
   TextColumn get zipCode => text().withDefault(const Constant(''))();
   TextColumn get country => text().withDefault(const Constant(''))();
+  TextColumn get role => text().withDefault(const Constant('buyer'))();
 }
 
 @DriftDatabase(tables: [Users])
@@ -31,6 +32,11 @@ class AppDatabase extends _$AppDatabase {
 
   Future<int> insertUser(UsersCompanion user) => into(users).insert(user);
   Future<List<User>> getAllUsers() => select(users).get();
+
+  Future<User?> getUserByUid(String currentUid) {
+    return (select(users)..where((tbl) => tbl.firebaseUid.equals(currentUid)))
+        .getSingleOrNull();
+  }
 }
 
 LazyDatabase _openConnection() {
@@ -38,6 +44,11 @@ LazyDatabase _openConnection() {
     final dir = await getApplicationDocumentsDirectory();
     final file = File(p.join(dir.path, 'ecommerce.sqlite'));
     print('SQLite DB path: ${file.path}');
-    return NativeDatabase(file);
+
+    // This creates the file if it doesn't exist
+    final db = NativeDatabase(file);
+
+    return db;
   });
 }
+

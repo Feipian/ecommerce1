@@ -1,4 +1,3 @@
-import 'package:ecommerce/service/database_helper.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce/auth/wrapper.dart';
@@ -17,7 +16,6 @@ void main() async{
   // 🔹 Initialize FFI for desktop platforms
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
-  await DatabaseHelper.instance.printDatabasePath();
   runApp(const MyApp());
 }
 

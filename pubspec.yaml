@@ -52,7 +52,7 @@ dependencies:
   sqflite_common_ffi: ^2.3.6
   drift:
   drift_flutter:
-
+  shared_preferences:
 
 
 

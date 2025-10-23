@@ -1,14 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce/auth/signUpSreen.dart';
 import 'package:ecommerce/auth/wrapper.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce/auth/forget.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../screen/home/home.dart';
+import '../service/app_database.dart' as local;
+import 'package:drift/drift.dart' as drift;
+
 
 class SignInScreen extends StatefulWidget {
   @override
@@ -28,7 +32,7 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  Future<void> checkOrCreateUserInFirestore(User user) async {
+  Future<void> checkOrCreateUserInFirestore(fb.User user) async {
     final userDoc = FirebaseFirestore.instance.collection('users').doc(user.uid);
 
     final docSnapshot = await userDoc.get();
@@ -47,21 +51,46 @@ class _SignInScreenState extends State<SignInScreen> {
 
   Future<void> signInEmail() async {
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      // Sign in with Firebase
+      final userCred = await fb.FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
 
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await checkOrCreateUserInFirestore(user); // 👈 ensure Firestore record exists
+      final user = userCred.user;
+      if (user == null) throw Exception("No Firebase user found");
+
+      // --- 1️⃣ Store UID locally ---
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString('firebase_uid', user.uid);
+
+      // --- 2️⃣ Ensure Firestore record exists ---
+      await checkOrCreateUserInFirestore(user);
+
+      // --- 3️⃣ Mirror data into SQLite ---
+      final db = local.AppDatabase();
+
+      final existingUser = await db.getUserByUid(user.uid);
+      if (existingUser == null) {
+        await db.insertUser(local.UsersCompanion.insert(
+          firebaseUid: user.uid,
+          email: user.email ?? '',
+          displayName: drift.Value(user.displayName ?? ''),
+          photoURL: drift.Value(user.displayName ?? ''),
+          createdAt: DateTime.now().toIso8601String(),
+        ));
+        print('🧩 Added new user to SQLite.');
+      } else {
+        print('✅ User already exists in SQLite.');
       }
 
+      // --- 4️⃣ Continue to app ---
       setState(() {
-        errorMessage = null; // clear errors
+        errorMessage = null;
       });
-      Get.to(Wrapper());
-    } on FirebaseAuthException catch (e) {
+
+      Get.to(() => Wrapper());
+    } on fb.FirebaseAuthException catch (e) {
       setState(() {
         if (e.code == 'user-not-found') {
           errorMessage = "No user found for this email.";
@@ -70,12 +99,12 @@ class _SignInScreenState extends State<SignInScreen> {
         } else if (e.code == 'invalid-email') {
           errorMessage = "Invalid email format.";
         } else {
-          errorMessage = e.message; // 👈 show Firebase's actual message
+          errorMessage = e.message;
         }
       });
     } catch (e) {
       setState(() {
-        errorMessage = e.toString(); // fallback for unexpected errors
+        errorMessage = e.toString();
       });
     }
   }
@@ -85,12 +114,12 @@ class _SignInScreenState extends State<SignInScreen> {
   );
 
 
-  Future<UserCredential?> signInWithGoogle() async {
+  Future<fb.UserCredential?> signInWithGoogle() async {
     try {
       if (kIsWeb) {
         // Web: use FirebaseAuth popup flow
-        final GoogleAuthProvider provider = GoogleAuthProvider();
-        final UserCredential userCred = await FirebaseAuth.instance.signInWithPopup(provider);
+        final fb.GoogleAuthProvider provider = fb.GoogleAuthProvider();
+        final fb.UserCredential userCred = await fb.FirebaseAuth.instance.signInWithPopup(provider);
 
         final user = userCred.user;
         if (user != null) {
@@ -104,12 +133,12 @@ class _SignInScreenState extends State<SignInScreen> {
       if (googleUser == null) return null; // User canceled
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-      final OAuthCredential credential = GoogleAuthProvider.credential(
+      final fb.OAuthCredential credential = fb.GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
         accessToken: googleAuth.accessToken,
       );
 
-      UserCredential userCred = await FirebaseAuth.instance.signInWithCredential(credential);
+      fb.UserCredential userCred = await fb.FirebaseAuth.instance.signInWithCredential(credential);
 
       final user = userCred.user;
       if (user != null) {
@@ -306,7 +335,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           //   }
                           // },
                           onPressed: () async {
-                        UserCredential? user = await signInWithGoogle();
+                        fb.UserCredential? user = await signInWithGoogle();
                         if (user != null) {
                           // check user data at firestore
 
