@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce/screen/profile/paymetMethods.dart';
 import 'package:ecommerce/screen/profile/seller/sellerDashboard.dart';
-import 'package:ecommerce/screen/profile/seller/sellerDashboardWeb.dart';
+
 
 import 'package:ecommerce/screen/profile/wishlist/wishlist.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +13,6 @@ import 'editProfile.dart';
 import 'myOrders.dart';
 import 'notification.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
