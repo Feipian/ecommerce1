@@ -347,7 +347,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   // TODO: navigate to Seller Dashboard page
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => kIsWeb ? SellerDashboardWeb(): SellerDashboard()),
+                    MaterialPageRoute(builder: (context) => SellerDashboard()),
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Opening Seller Dashboard...")),

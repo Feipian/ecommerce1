@@ -5,6 +5,8 @@
 - [x] make sure user can append multiple phone number to his account
 - [X] Where image store??
 - [ ] When delete product, wishlist need to show this product already delete
+
+- [ ] The productId different between firestore and firestorage
 A new Flutter project.
 
 ## Getting Started
