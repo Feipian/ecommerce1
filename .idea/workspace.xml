@@ -4,21 +4,10 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="match firestore and firestorage's product id&#10;show product at home page">
-      <change afterPath="$PROJECT_DIR$/cors.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/screen/home/product/product_detail_screen.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/screen/profile/aboutUs.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/screen/profile/helpCenter.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/screen/profile/privacyPolicy.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/test/sign_in_screen_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
+    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="Add Help center feature">
+      <change afterPath="$PROJECT_DIR$/lib/screen/home/product/product_video_player.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/auth/signInScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/auth/signInScreen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/home/product_list_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/home/product_list_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/profile.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/profile.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screen/home/product/product_detail_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/home/product/product_detail_screen.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -36,7 +25,7 @@
     </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="ShowProduct" />
+        <entry key="$PROJECT_DIR$" value="HelpCenter" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -74,7 +63,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "HelpCenter",
+    "git-widget-placeholder": "Product__detail__screen",
     "io.flutter.reload.alreadyRun": "true",
     "show.migrate.to.gradle.popup": "false"
   }
@@ -174,7 +163,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761267167152</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Add Help center feature">
+      <option name="closed" value="true" />
+      <created>1761355956219</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1761355956219</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -184,7 +181,8 @@
     <MESSAGE value="show verifyed icon when &#10;phone auth" />
     <MESSAGE value="Tidyup The Structure" />
     <MESSAGE value="match firestore and firestorage's product id&#10;show product at home page" />
-    <option name="LAST_COMMIT_MESSAGE" value="match firestore and firestorage's product id&#10;show product at home page" />
+    <MESSAGE value="Add Help center feature" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add Help center feature" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -208,6 +206,11 @@
           <url>file://$PROJECT_DIR$/lib/screen/profile/address/addAddress.dart</url>
           <line>151</line>
           <option name="timeStamp" value="26" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="Dart">
+          <url>file://$PROJECT_DIR$/lib/screen/home/product/product_detail_screen.dart</url>
+          <line>98</line>
+          <option name="timeStamp" value="31" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
