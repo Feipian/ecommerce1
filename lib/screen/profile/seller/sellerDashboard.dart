@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+// import 'package:video_player/video_player.dart'; // 🎬 for preview (optional)
 
 class SellerDashboard extends StatefulWidget {
   const SellerDashboard({super.key});
@@ -15,129 +16,166 @@ class SellerDashboard extends StatefulWidget {
 class _SellerDashboardState extends State<SellerDashboard> {
   final CollectionReference products =
   FirebaseFirestore.instance.collection('products');
-
   final ImagePicker _picker = ImagePicker();
 
-  // 🧠 Function to show Add Product dialog
   void _addProductDialog() {
     final TextEditingController nameController = TextEditingController();
     final TextEditingController priceController = TextEditingController();
     final TextEditingController descController = TextEditingController();
+
     XFile? pickedImage;
+    XFile? pickedVideo;
 
     showDialog(
       context: context,
-      builder: (_) => StatefulBuilder(builder: (context, setState) {
-        return AlertDialog(
-          title: const Text("Add New Product"),
-          content: SingleChildScrollView(
-            child: Column(
-              children: [
-                TextField(
-                    controller: nameController,
-                    decoration:
-                    const InputDecoration(labelText: 'Product Name')),
-                const SizedBox(height: 10),
-                TextField(
+      builder: (_) => StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text("Add New Product"),
+            content: SingleChildScrollView(
+              child: Column(
+                children: [
+                  TextField(
+                      controller: nameController,
+                      decoration: const InputDecoration(labelText: 'Product Name')),
+                  const SizedBox(height: 10),
+                  TextField(
                     controller: priceController,
                     decoration: const InputDecoration(labelText: 'Price'),
-                    keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true)),
-                const SizedBox(height: 10),
-                TextField(
-                    controller: descController,
-                    decoration: const InputDecoration(labelText: 'Description')),
-                const SizedBox(height: 10),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                      controller: descController,
+                      decoration: const InputDecoration(labelText: 'Description')),
+                  const SizedBox(height: 10),
 
-                // 📸 Image picker
-                GestureDetector(
-                  onTap: () async {
-                    final image =
-                    await _picker.pickImage(source: ImageSource.gallery);
-                    if (image != null) {
-                      setState(() {
-                        pickedImage = image;
-                      });
-                    }
-                  },
-                  child: Container(
-                    height: 140,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                    child: pickedImage != null
-                        ? Image.file(File(pickedImage!.path),
-                        fit: BoxFit.cover)
-                        : const Center(
-                      child: Text("Tap to select image",
-                          style: TextStyle(color: Colors.grey)),
+                  // 📸 Image picker
+                  GestureDetector(
+                    onTap: () async {
+                      final image = await _picker.pickImage(source: ImageSource.gallery);
+                      if (image != null) {
+                        setState(() => pickedImage = image);
+                      }
+                    },
+                    child: Container(
+                      height: 140,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: pickedImage != null
+                          ? Image.file(File(pickedImage!.path), fit: BoxFit.cover)
+                          : const Center(
+                        child: Text("Tap to select product image",
+                            style: TextStyle(color: Colors.grey)),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+
+                  // 🎥 Video picker
+                  GestureDetector(
+                    onTap: () async {
+                      final video = await _picker.pickVideo(source: ImageSource.gallery);
+                      if (video != null) {
+                        setState(() => pickedVideo = video);
+                      }
+                    },
+                    child: Container(
+                      height: 100,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: pickedVideo != null
+                          ? const Center(
+                        child: Text("🎬 Video selected",
+                            style: TextStyle(color: Colors.green)),
+                      )
+                          : const Center(
+                        child: Text("Tap to select product video (optional)",
+                            style: TextStyle(color: Colors.grey)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel")),
-            ElevatedButton(
-              onPressed: () async {
-                if (nameController.text.isEmpty ||
-                    priceController.text.isEmpty ||
-                    pickedImage == null) {
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Cancel")),
+              ElevatedButton(
+                onPressed: () async {
+                  if (nameController.text.isEmpty ||
+                      priceController.text.isEmpty ||
+                      pickedImage == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text("Please fill all fields and pick an image")));
+                    return;
+                  }
+
+                  Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text("Please fill all fields and pick an image")));
-                  return;
-                }
+                      content: Text("Uploading product... Please wait")));
 
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text("Uploading product... Please wait")));
+                  // 🧾 Step 1: Create product in Firestore
+                  final docRef = await products.add({
+                    'sellerId': FirebaseAuth.instance.currentUser!.uid,
+                    'name': nameController.text,
+                    'price': double.tryParse(priceController.text) ?? 0.0,
+                    'description': descController.text,
+                    'createdAt': FieldValue.serverTimestamp(),
+                  });
 
-                // 🧾 Step 1: Create product in Firestore
-                final docRef = await products.add({
-                  'sellerId': FirebaseAuth.instance.currentUser!.uid,
-                  'name': nameController.text,
-                  'price': double.tryParse(priceController.text) ?? 0.0,
-                  'description': descController.text,
-                  'createdAt': FieldValue.serverTimestamp(),
-                });
+                  final productId = docRef.id;
 
-                final productId = docRef.id;
+                  // 🖼️ Step 2: Upload image
+                  final imageRef = FirebaseStorage.instance
+                      .ref()
+                      .child('products')
+                      .child(productId)
+                      .child('main.jpg');
+                  await imageRef.putFile(File(pickedImage!.path));
+                  final imageUrl = await imageRef.getDownloadURL();
 
-                // 🖼️ Step 2: Upload image to Firebase Storage
-                final storageRef = FirebaseStorage.instance
-                    .ref()
-                    .child('products')
-                    .child(productId)
-                    .child('main.jpg');
+                  String? videoUrl;
+                  if (pickedVideo != null) {
+                    // 🎥 Step 3: Upload video (optional)
+                    final videoRef = FirebaseStorage.instance
+                        .ref()
+                        .child('products')
+                        .child(productId)
+                        .child('video.mp4');
+                    await videoRef.putFile(File(pickedVideo!.path));
+                    videoUrl = await videoRef.getDownloadURL();
+                  }
 
-                await storageRef.putFile(File(pickedImage!.path));
+                  // 🗃️ Step 4: Update Firestore doc with media URLs
+                  await products.doc(productId).update({
+                    'image': imageUrl,
+                    if (videoUrl != null) 'videoUrl': videoUrl,
+                  });
 
-                final downloadUrl = await storageRef.getDownloadURL();
-
-                // 🗃️ Step 3: Update Firestore doc with image URL
-                await products.doc(productId).update({'image': downloadUrl});
-
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text("✅ Product added successfully")));
-              },
-              child: const Text("Add"),
-            ),
-          ],
-        );
-      }),
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text("✅ Product added successfully")));
+                },
+                child: const Text("Add"),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
-  // 🗑️ Delete product + Storage folder
   Future<void> _deleteProduct(String productId) async {
     try {
-      // Delete all files in folder
       final folderRef =
       FirebaseStorage.instance.ref().child('products').child(productId);
       final listResult = await folderRef.listAll();
@@ -146,7 +184,6 @@ class _SellerDashboardState extends State<SellerDashboard> {
       }
 
       await products.doc(productId).delete();
-
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Product deleted successfully")));
     } catch (e) {
@@ -182,6 +219,8 @@ class _SellerDashboardState extends State<SellerDashboard> {
             itemCount: docs.length,
             itemBuilder: (context, index) {
               final product = docs[index];
+              final data = product.data() as Map<String, dynamic>;
+
               return Dismissible(
                 key: ValueKey(product.id),
                 direction: DismissDirection.endToStart,
@@ -218,12 +257,20 @@ class _SellerDashboardState extends State<SellerDashboard> {
                   return false;
                 },
                 child: ListTile(
-                  leading: product['image'] != null
-                      ? Image.network(product['image'],
+                  leading: data['image'] != null
+                      ? Image.network(data['image'],
                       width: 60, height: 60, fit: BoxFit.cover)
                       : const Icon(Icons.image_not_supported),
-                  title: Text(product['name']),
-                  subtitle: Text("\$${product['price']}"),
+                  title: Text(data['name']),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("\$${data['price']}"),
+                      if (data['video'] != null)
+                        const Text("🎥 Video available",
+                            style: TextStyle(fontSize: 12, color: Colors.green)),
+                    ],
+                  ),
                 ),
               );
             },

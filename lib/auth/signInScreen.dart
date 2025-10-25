@@ -8,18 +8,25 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce/auth/forget.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+
 import '../screen/home/home.dart';
 
 class SignInScreen extends StatefulWidget {
+  const SignInScreen({super.key});
   @override
-  _SignInScreenState createState() => _SignInScreenState();
+  SignInScreenState createState() => SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen> {
+class SignInScreenState extends State<SignInScreen> {
   String? errorMessage;
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   bool _obscurePassword = true;
+
+  // 1. ADD INSTANCE VARIABLES FOR EASY MOCKING (Injection)
+  final FirebaseAuth _auth = FirebaseAuth.instance; // Changed to instance variable
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance; // Changed to instance variable
+  // Note: GetX is tricky, we'll keep using the static Get.to() for now.
 
   @override
   void dispose() {
@@ -29,7 +36,8 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> checkOrCreateUserInFirestore(User user) async {
-    final userDoc = FirebaseFirestore.instance.collection('users').doc(user.uid);
+    // 2. FIX: Use the instance variable _firestore
+    final userDoc = _firestore.collection('users').doc(user.uid);
 
     final docSnapshot = await userDoc.get();
 
@@ -44,21 +52,22 @@ class _SignInScreenState extends State<SignInScreen> {
       });
     }
   }
-
   Future<void> signInEmail() async {
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      // 3. FIX: Use the instance variable _auth
+      await _auth.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
 
-      final user = FirebaseAuth.instance.currentUser;
+      // 4. FIX: Use the instance variable _auth
+      final user = _auth.currentUser;
       if (user != null) {
-        await checkOrCreateUserInFirestore(user); // 👈 ensure Firestore record exists
+        await checkOrCreateUserInFirestore(user);
       }
 
       setState(() {
-        errorMessage = null; // clear errors
+        errorMessage = null;
       });
       Get.to(Wrapper());
     } on FirebaseAuthException catch (e) {
@@ -70,19 +79,19 @@ class _SignInScreenState extends State<SignInScreen> {
         } else if (e.code == 'invalid-email') {
           errorMessage = "Invalid email format.";
         } else {
-          errorMessage = e.message; // 👈 show Firebase's actual message
+          errorMessage = e.message;
         }
       });
     } catch (e) {
       setState(() {
-        errorMessage = e.toString(); // fallback for unexpected errors
+        errorMessage = e.toString();
       });
     }
   }
-
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: ['email'],
   );
+
 
 
   Future<UserCredential?> signInWithGoogle() async {
@@ -90,7 +99,8 @@ class _SignInScreenState extends State<SignInScreen> {
       if (kIsWeb) {
         // Web: use FirebaseAuth popup flow
         final GoogleAuthProvider provider = GoogleAuthProvider();
-        final UserCredential userCred = await FirebaseAuth.instance.signInWithPopup(provider);
+        // 5. FIX: Use the instance variable _auth
+        final UserCredential userCred = await _auth.signInWithPopup(provider);
 
         final user = userCred.user;
         if (user != null) {
@@ -109,22 +119,19 @@ class _SignInScreenState extends State<SignInScreen> {
         accessToken: googleAuth.accessToken,
       );
 
-      UserCredential userCred = await FirebaseAuth.instance.signInWithCredential(credential);
+      // 6. FIX: Use the instance variable _auth
+      UserCredential userCred = await _auth.signInWithCredential(credential);
 
       final user = userCred.user;
       if (user != null) {
         await checkOrCreateUserInFirestore(user);
       }
       return userCred;
-
-      // Sign in to Firebase
-      // return await FirebaseAuth.instance.signInWithCredential(credential);
     } catch (e) {
       print("Google sign-in error: $e");
       return null;
     }
   }
-
 
 
   @override

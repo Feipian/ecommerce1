@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce/screen/profile/paymetMethods.dart';
+import 'package:ecommerce/screen/profile/privacyPolicy.dart';
 import 'package:ecommerce/screen/profile/seller/sellerDashboard.dart';
 
 
@@ -8,8 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../auth/signInScreen.dart';
+import 'aboutUs.dart';
 import 'address/Address.dart';
 import 'editProfile.dart';
+import 'helpCenter.dart';
 import 'myOrders.dart';
 import 'notification.dart';
 
@@ -354,6 +357,77 @@ class _ProfilePageState extends State<ProfilePage> {
                 } else {
                   _becomeSeller();
                 }
+              },
+            ),
+            const Divider(thickness: 1, color: Colors.black12),
+
+            const SizedBox(height: 20),
+
+            /// --- Support & Others Section ---
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                "Support & Others",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            /// --- Help Center ---
+            ListTile(
+              leading: const Icon(Icons.help_outline, color: Colors.black87),
+              title: const Text(
+                "Help Center",
+                style: TextStyle(color: Colors.black87),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios,
+                  size: 16, color: Colors.black54),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const HelpCenterPage()),
+                );
+              },
+            ),
+            const Divider(thickness: 1, color: Colors.black12),
+
+            /// --- Privacy Policy ---
+            ListTile(
+              leading:
+              const Icon(Icons.privacy_tip_outlined, color: Colors.black87),
+              title: const Text(
+                "Privacy Policy",
+                style: TextStyle(color: Colors.black87),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios,
+                  size: 16, color: Colors.black54),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const PrivacyPolicyPage()),
+                );
+              },
+            ),
+            const Divider(thickness: 1, color: Colors.black12),
+
+            /// --- About Us ---
+            ListTile(
+              leading: const Icon(Icons.info_outline, color: Colors.black87),
+              title: const Text(
+                "About Us",
+                style: TextStyle(color: Colors.black87),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios,
+                  size: 16, color: Colors.black54),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AboutUsPage()),
+                );
               },
             ),
             const Divider(thickness: 1, color: Colors.black12),

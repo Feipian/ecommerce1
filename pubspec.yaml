@@ -49,6 +49,11 @@ dependencies:
   sms_autofill: ^2.3.0
   firebase_storage: ^13.0.3
   image_picker:
+  video_player:
+  chewie:
+  mockito: ^5.4.4 # Use the latest version
+  mocktail:
+  build_runner:
 
 
 dev_dependencies:

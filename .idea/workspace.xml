@@ -4,19 +4,21 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="Tidyup The Structure">
+    <list default="true" id="5fbc4af7-124a-4f19-8b2b-aefd79efcc25" name="Changes" comment="match firestore and firestorage's product id&#10;show product at home page">
+      <change afterPath="$PROJECT_DIR$/cors.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/screen/home/product/product_detail_screen.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/screen/profile/aboutUs.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/screen/profile/helpCenter.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/screen/profile/privacyPolicy.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/test/sign_in_screen_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/auth/signInScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/auth/signInScreen.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screen/home/product_list_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/home/product_list_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screen/profile/profile.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/profile.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboard.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboardWeb.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screen/profile/seller/sellerDashboardWeb.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/linux/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/linux/flutter/generated_plugin_registrant.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/linux/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/linux/flutter/generated_plugins.cmake" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,7 +36,7 @@
     </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="SqliteForSignin-up" />
+        <entry key="$PROJECT_DIR$" value="ShowProduct" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -61,6 +63,8 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Flutter Test.signInEmail handles FirebaseAuthException (wrong-password).executor": "Run",
+    "Flutter.Main.dart.executor": "Run",
     "Flutter.main.dart.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
@@ -70,29 +74,41 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "ShowProduct",
+    "git-widget-placeholder": "HelpCenter",
     "io.flutter.reload.alreadyRun": "true",
     "show.migrate.to.gradle.popup": "false"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\home" />
       <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\profile" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\test" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\test" />
+      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\home" />
       <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen" />
-      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\lib\screen\profile\address" />
-      <recent name="C:\Users\HongMingWang\Desktop\Code\ecommerceAlok\android\app" />
     </key>
   </component>
-  <component name="RunManager" selected="Flutter.main.dart">
+  <component name="RunManager" selected="Flutter.Main.dart">
     <configuration name="main.dart" type="FlutterRunConfigurationType" factoryName="Flutter">
       <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />
+      <method v="2" />
+    </configuration>
+    <configuration name="signInEmail handles FirebaseAuthException (wrong-password)" type="FlutterTestConfigType" factoryName="Flutter Test" temporary="true" nameIsGenerated="true">
+      <option name="testName" value="signInEmail handles FirebaseAuthException (wrong-password)" />
+      <option name="testFile" value="$PROJECT_DIR$/lib/test/sign_in_screen_test.dart" />
+      <option name="useRegexp" value="false" />
       <method v="2" />
     </configuration>
     <list>
       <item itemvalue="Flutter.main.dart" />
       <item itemvalue="Flutter.Main.dart" />
+      <item itemvalue="Flutter Test.signInEmail handles FirebaseAuthException (wrong-password)" />
     </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Flutter Test.signInEmail handles FirebaseAuthException (wrong-password)" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -142,7 +158,23 @@
       <option name="project" value="LOCAL" />
       <updated>1760251078822</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="match firestore and firestorage's product id&#10;show product at home page">
+      <option name="closed" value="true" />
+      <created>1761267138605</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1761267138605</updated>
+    </task>
+    <task id="LOCAL-00007" summary="match firestore and firestorage's product id&#10;show product at home page">
+      <option name="closed" value="true" />
+      <created>1761267167152</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1761267167152</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -151,7 +183,8 @@
     <MESSAGE value="phone validation auto fill pin code from SMS" />
     <MESSAGE value="show verifyed icon when &#10;phone auth" />
     <MESSAGE value="Tidyup The Structure" />
-    <option name="LAST_COMMIT_MESSAGE" value="Tidyup The Structure" />
+    <MESSAGE value="match firestore and firestorage's product id&#10;show product at home page" />
+    <option name="LAST_COMMIT_MESSAGE" value="match firestore and firestorage's product id&#10;show product at home page" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

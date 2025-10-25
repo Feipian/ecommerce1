@@ -1,9 +1,49 @@
+import 'package:ecommerce/screen/home/product/product_detail_screen.dart';
 import 'package:ecommerce/screen/profile/wishlist/wishlist_service.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:video_player/video_player.dart';
+import 'package:chewie/chewie.dart';
 
 class ProductListPage extends StatelessWidget {
   const ProductListPage({super.key});
+
+  void _showVideoPreview(BuildContext context, String videoUrl) {
+    final videoController = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
+    final chewieController = ChewieController(
+      videoPlayerController: videoController,
+      autoPlay: true,
+      looping: true,
+    );
+
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(10),
+        child: AspectRatio(
+          aspectRatio: 9 / 16,
+          child: Stack(
+            children: [
+              Chewie(controller: chewieController),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white, size: 30),
+                  onPressed: () {
+                    videoController.dispose();
+                    chewieController.dispose();
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +66,10 @@ class ProductListPage extends StatelessWidget {
             return const Center(child: Text("No products available"));
           }
 
-          // 🧠 Detect screen width to choose grid columns
           final screenWidth = MediaQuery.of(context).size.width;
-          int crossAxisCount = 2; // default for phones
-          if (screenWidth > 900) {
-            crossAxisCount = 4;
-          } else if (screenWidth > 600) {
-            crossAxisCount = 3;
-          }
+          int crossAxisCount = 2;
+          if (screenWidth > 900) crossAxisCount = 4;
+          else if (screenWidth > 600) crossAxisCount = 3;
 
           return GridView.builder(
             padding: const EdgeInsets.all(12),
@@ -48,6 +84,7 @@ class ProductListPage extends StatelessWidget {
               final productDoc = products[index];
               final productId = productDoc.id;
               final data = productDoc.data() as Map<String, dynamic>;
+              final videoUrl = data['videoUrl'];
 
               return StreamBuilder<DocumentSnapshot>(
                 stream: FirebaseFirestore.instance
@@ -61,7 +98,25 @@ class ProductListPage extends StatelessWidget {
 
                   return GestureDetector(
                     onTap: () {
-                      // ✅ Optional: navigate to product detail page
+                      // Navigate to product detail page (optional)
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ProductDetailScreen(
+                            productId: productId,
+                            productData: data, // Passing the entire data map
+                          ),
+                        ),
+                      );
+                    },
+                    onLongPress: () {
+                      if (videoUrl != null && videoUrl.isNotEmpty) {
+                        _showVideoPreview(context, videoUrl);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('No video available')),
+                        );
+                      }
                     },
                     child: Card(
                       elevation: 3,
@@ -72,25 +127,19 @@ class ProductListPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // 🖼️ Image
                           Expanded(
                             child: ClipRRect(
-                              borderRadius:
-                              const BorderRadius.vertical(top: Radius.circular(12)),
+                              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                               child: data['image'] != null
                                   ? Image.network(
                                 data['image'],
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.broken_image,
-                                    size: 80, color: Colors.grey),
+                                const Icon(Icons.broken_image, size: 80, color: Colors.grey),
                               )
-                                  : const Icon(Icons.image_not_supported,
-                                  size: 80, color: Colors.grey),
+                                  : const Icon(Icons.image_not_supported, size: 80, color: Colors.grey),
                             ),
                           ),
-
-                          // 🛒 Product info
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                             child: Column(
@@ -115,8 +164,6 @@ class ProductListPage extends StatelessWidget {
                               ],
                             ),
                           ),
-
-                          // ❤️ Wishlist button
                           Align(
                             alignment: Alignment.centerRight,
                             child: IconButton(
@@ -128,8 +175,7 @@ class ProductListPage extends StatelessWidget {
                                 if (isInWishlist) {
                                   await wishlistService.removeFromWishlist(productId);
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Removed from wishlist')),
+                                    const SnackBar(content: Text('Removed from wishlist')),
                                   );
                                 } else {
                                   await wishlistService.addWishlistItem(productId, {
@@ -140,8 +186,7 @@ class ProductListPage extends StatelessWidget {
                                     'createdAt': FieldValue.serverTimestamp(),
                                   });
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Added to wishlist')),
+                                    const SnackBar(content: Text('Added to wishlist')),
                                   );
                                 }
                               },
