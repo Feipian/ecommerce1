@@ -335,32 +335,6 @@ class _ProfilePageState extends State<ProfilePage> {
               },
             ),
             const Divider(thickness: 1, color: Colors.black12),
-
-
-            ListTile(
-              leading: const Icon(Icons.store_outlined, color: Colors.black87),
-              title: Text(
-                userRole == 'seller' ? "Manage My Store" : "Become a Seller",
-                style: const TextStyle(color: Colors.black87),
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black54),
-              onTap: () {
-                if (userRole == 'seller') {
-                  // TODO: navigate to Seller Dashboard page
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SellerDashboard()),
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Opening Seller Dashboard...")),
-                  );
-                } else {
-                  _becomeSeller();
-                }
-              },
-            ),
-            const Divider(thickness: 1, color: Colors.black12),
-
             const SizedBox(height: 20),
 
             /// --- Support & Others Section ---
@@ -433,7 +407,50 @@ class _ProfilePageState extends State<ProfilePage> {
             const Divider(thickness: 1, color: Colors.black12),
 
 
+            const SizedBox(height: 20),
+
+            /// --- Become to seller ---
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                "Become to Seller",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            ListTile(
+              leading: const Icon(Icons.store_outlined, color: Colors.black87),
+              title: Text(
+                userRole == 'seller' ? "Manage My Store" : "Become a Seller",
+                style: const TextStyle(color: Colors.black87),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black54),
+              onTap: () {
+                if (userRole == 'seller') {
+                  // TODO: navigate to Seller Dashboard page
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SellerDashboard()),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Opening Seller Dashboard...")),
+                  );
+                } else {
+                  _becomeSeller();
+                }
+              },
+            ),
+            const Divider(thickness: 1, color: Colors.black12),
             const SizedBox(height: 30),
+
+
+
+
 
             /// --- Logout Button ---
             Padding(

@@ -54,6 +54,7 @@ dependencies:
   mockito: ^5.4.4 # Use the latest version
   mocktail:
   build_runner:
+  csc_picker:
 
 
 dev_dependencies:

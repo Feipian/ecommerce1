@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 // Import your OtpScreen
-import '../OTP/otp_screen.dart';
+import 'OTP/otp_screen.dart';
 
 // Define a contract for the class using this mixin
 mixin AddressVerificationState {

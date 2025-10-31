@@ -1,49 +1,56 @@
-// address_form_widgets.dart
-
 import 'package:flutter/material.dart';
 
 // Helper function signature for consistency
 typedef AddressTypeCallback = void Function(String type);
 
 // --- 1. Form Field Builder ---
-Widget buildTextField(String label, TextEditingController controller,
-    {TextInputType? keyboardType,
+Widget buildTextField(
+    String label,
+    TextEditingController controller, {
       bool required = true,
-      required BuildContext context}) {
-  // Note: BuildContext is needed to call this from outside the State class
+      TextInputType keyboardType = TextInputType.text,
+      int? maxLength,
+      String? Function(String?)? validator,
+      required BuildContext context,
+    }) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 14.0),
     child: TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      maxLength: maxLength,
+      validator: validator ??
+              (value) {
+            if (required && (value == null || value.isEmpty)) {
+              return 'Please enter your $label';
+            }
+            return null;
+          },
       decoration: InputDecoration(
-        labelText: required ? '$label *' : '$label',
-        labelStyle: const TextStyle(color: Colors.black54),
+        labelText: label,
+        counterText: "",
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.black26),
+        contentPadding:
+        const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          borderSide: BorderSide(color: Colors.black26),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.black26),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          borderSide: BorderSide(color: Colors.black26),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.black87),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          borderSide: BorderSide(color: Colors.black87),
         ),
+        labelStyle: const TextStyle(color: Colors.black54),
       ),
-      validator: (value) {
-        if (required && (value == null || value.isEmpty)) {
-          return 'Please enter $label';
-        }
-        return null;
-      },
     ),
   );
 }
+
 
 // --- 2. Address Type Button Builder ---
 Widget buildAddressTypeButton(String type, IconData icon, String currentType, AddressTypeCallback onTap) {

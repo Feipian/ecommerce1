@@ -9,7 +9,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce/auth/forget.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-import '../screen/home/home.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -116,7 +115,7 @@ class SignInScreenState extends State<SignInScreen> {
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final OAuthCredential credential = GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
-        accessToken: googleAuth.accessToken,
+        // accessToken: googleAuth.accessToken,
       );
 
       // 6. FIX: Use the instance variable _auth

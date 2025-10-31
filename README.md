@@ -6,7 +6,13 @@
 - [X] Where image store??
 - [ ] When delete product, wishlist need to show this product already delete
 
-- [ ] The productId different between firestore and firestorage
+- [X] The productId different between firestore and firestorage
+  resolve it , we get the product id, and synconize firestore and fire storage
+
+- [ ] Maybe we have to change read firestorage's productid folder,
+  whole the image and video put there
+
+And image size is fixed that is bad UX
 A new Flutter project.
 
 ## Getting Started
